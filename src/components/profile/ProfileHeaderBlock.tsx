@@ -23,6 +23,9 @@ export const ProfileHeaderBlock = ({
   onSignOut,
 }: ProfileHeaderBlockProps) => {
   const badge = getRoleBadgeInfo(userProfile.role);
+  const displayName = isAuthenticated ? userProfile.name : "INVITADO";
+  const displayAvatar = isAuthenticated && userProfile.avatarUrl ? userProfile.avatarUrl : "/RADIO.png";
+  const displayBadge = isAuthenticated ? badge.badge : "📻 INVITADO";
 
   return (
     <div
@@ -68,8 +71,8 @@ export const ProfileHeaderBlock = ({
           }}
         >
           <img
-            src={userProfile.avatarUrl}
-            alt={userProfile.name}
+            src={displayAvatar}
+            alt={displayName}
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
         </div>
@@ -106,7 +109,7 @@ export const ProfileHeaderBlock = ({
             margin: 0,
           }}
         >
-          {userProfile.name}
+          {displayName}
         </h2>
 
         {/* Dynamic Role Badge */}
@@ -125,7 +128,7 @@ export const ProfileHeaderBlock = ({
             gap: "5px",
           }}
         >
-          {badge.badge}
+          {displayBadge}
         </div>
       </div>
 

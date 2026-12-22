@@ -188,7 +188,7 @@ export const BadgesAlbumSection = ({
             fontWeight: 900,
           }}
         >
-          {unlockedCount} / {BADGES.length} DESBLOQUEADAS
+          {`${unlockedCount} / ${BADGES.length} DESBLOQUEADAS`}
         </span>
       </div>
 

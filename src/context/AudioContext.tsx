@@ -20,7 +20,6 @@ import {
   INITIAL_PAST_BROADCASTS,
   INITIAL_ALBUMS,
   INITIAL_SONGS,
-  DEFAULT_AVATAR,
   DEFAULT_STREAM,
   DEFAULT_FALLBACK_STREAM,
   HLS_URL,
@@ -60,22 +59,22 @@ export const AudioProvider = ({ children }: { children: ReactNode }) => {
 
   // Perfil de Usuario
   const [userProfile, setUserProfile] = useLocalStorage<UserProfile>("user_profile", {
-    name: "PETER ARKWALL",
-    role: "RADIO EXPLORER / VINYL JUNKIE",
-    avatarUrl: DEFAULT_AVATAR,
-    stashHours: 124,
-    followersCount: "1.2K",
+    name: "INVITADO",
+    role: "INVITADO",
+    avatarUrl: "/RADIO.png",
+    stashHours: 0,
+    followersCount: "0",
   });
 
   // Tiempo real sintonizado en segundos
-  const [listenedSeconds, setListenedSeconds] = useLocalStorage<number>("doblec_listened_seconds", 4800);
+  const [listenedSeconds, setListenedSeconds] = useLocalStorage<number>("doblec_listened_seconds", 0);
   const setListenedSecondsRef = useRef(setListenedSeconds);
   useEffect(() => {
     setListenedSecondsRef.current = setListenedSeconds;
   }, [setListenedSeconds]);
 
   // Gamificación: Puntos C (C-Puntos) sincronizados con el servidor
-  const [puntosC, setPuntosC] = useLocalStorage<number>("doblec_puntos_c", 2);
+  const [puntosC, setPuntosC] = useLocalStorage<number>("doblec_puntos_c", 0);
 
   // Rockola VIP: Cola de canciones en espera y canción activa
   const [vipQueue, setVipQueue] = useState<VipSongRequest[]>([]);
@@ -300,11 +299,11 @@ export const AudioProvider = ({ children }: { children: ReactNode }) => {
       } else {
         setIsAuthenticated(false);
         setUserProfile({
-          name: "PETER ARKWALL",
-          role: "RADIO EXPLORER / VINYL JUNKIE",
-          avatarUrl: DEFAULT_AVATAR,
-          stashHours: 124,
-          followersCount: "1.2K",
+          name: "INVITADO",
+          role: "INVITADO",
+          avatarUrl: "/RADIO.png",
+          stashHours: 0,
+          followersCount: "0",
         });
         if (typeof window !== "undefined") {
           localStorage.removeItem("user_profile");

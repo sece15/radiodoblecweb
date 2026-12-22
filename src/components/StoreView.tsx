@@ -252,10 +252,11 @@ export const StoreView = ({ addToCart, onModalToggle }: StoreViewProps) => {
         </div>
       ) : (
         <div className="store-products-grid">
-          {products.map((product) => (
+          {products.map((product, index) => (
             <StoreProductCard
               key={product.id}
               product={product}
+              priority={index < 2}
               userIsAdmin={userIsAdmin}
               onOpenDetail={handleOpenDetail}
               onAddToCart={addToCart}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { ZineBackgroundFrame } from "@/components/ZineBackgroundFrame";
 import { SpotifyPlayerBar } from "@/components/SpotifyPlayerBar";
@@ -14,7 +14,9 @@ import { DAYS_OF_WEEK } from "@/constants";
 import { useSchedule } from "@/hooks/useSchedule";
 import type { MusicScheduleBlock } from "@/types/radio";
 import { VipJukeboxModal } from "@/components/vip/VipJukeboxModal";
-import { supabase } from "@/lib/supabase";
+import { useRocolaRanking } from "@/hooks/useRocolaRanking";
+import { useAudio } from "@/hooks/useAudio";
+import { useShallow } from "zustand/react/shallow";
 import {
   Clock,
   Search,
@@ -59,46 +61,15 @@ export default function HorariosPage() {
   const [isChatSidebarOpen, setChatSidebarOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isJukeboxOpen, setIsJukeboxOpen] = useState(false);
-  const [rocolaRequests, setRocolaRequests] = useState<Array<{
-    id: string;
-    title: string;
-    artist: string;
-    requester: string;
-    dedication?: string;
-    status: string;
-    coins_paid?: number;
-    created_at: string;
-  }>>([]);
-
-  useEffect(() => {
-    const fetchRequests = async () => {
-      if (!supabase) return;
-      try {
-        const { data, error } = await supabase
-          .from("vip_song_requests")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(8);
-
-        if (!error && data) {
-          // Ordenar: Quien donó más C-Coins lidera en el Puesto #1 absoluto
-          const sorted = [...data].sort((a, b) => {
-            const coinsA = a.coins_paid || (a.status === "interrupted_live" ? 2000 : 1000);
-            const coinsB = b.coins_paid || (b.status === "interrupted_live" ? 2000 : 1000);
-            if (coinsB !== coinsA) return coinsB - coinsA;
-            return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-          });
-          setRocolaRequests(sorted);
-        }
-      } catch (err) {
-        console.warn("Error fetching rocola ranking:", err);
-      }
-    };
-
-    fetchRequests();
-    const interval = setInterval(fetchRequests, 7000);
-    return () => clearInterval(interval);
-  }, []);
+  const { requests: rocolaRequests, isLoading: isLoadingRanking } = useRocolaRanking(10, 6000);
+  const { liveSongTitle, liveArtist, listenersCount, isStreamerLive } = useAudio(
+    useShallow((s) => ({
+      liveSongTitle: s.liveSongTitle,
+      liveArtist: s.liveArtist,
+      listenersCount: s.listenersCount,
+      isStreamerLive: s.isStreamerLive,
+    }))
+  );
 
   const handlePrint = () => {
     if (typeof window !== "undefined") {
@@ -448,7 +419,11 @@ export default function HorariosPage() {
                   </span>
                 </div>
 
-                {rocolaRequests.length > 0 ? (
+                {isLoadingRanking ? (
+                  <div style={{ backgroundColor: "var(--card-bg)", border: "2px dashed var(--primary)", padding: "18px", textAlign: "center", fontWeight: 900 }}>
+                    Cargando ranking…
+                  </div>
+                ) : rocolaRequests.length > 0 ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     {/* #1 SPOT - THE KING OF THE DIAL */}
                     {(() => {
@@ -670,6 +645,13 @@ export default function HorariosPage() {
                   </div>
                 )}
               </div>
+            </section>
+
+            {/* SEÑAL ACTUAL REAL (AzuraCast) vs PARRILLA PREVISTA */}
+            <section className="neo-card" style={{ backgroundColor: "var(--primary-container)", border: "3px solid var(--primary)", boxShadow: "4px 4px 0px var(--primary)", padding: "14px 16px", display: "flex", flexDirection: "column", gap: "4px" }}>
+              <span style={{ fontSize: "0.68rem", fontWeight: 900, letterSpacing: "1px" }}>🔴 SEÑAL ACTUAL · AHORA SUENA</span>
+              <span style={{ fontSize: "1rem", fontWeight: 900, textTransform: "uppercase" }}>{liveSongTitle} — {liveArtist}</span>
+              <span style={{ fontSize: "0.75rem", fontWeight: 700 }}>{isStreamerLive && <>👥 {listenersCount} {listenersCount === 1 ? "oyente" : "oyentes"} · </>}La parrilla de abajo es la programación prevista en hora de Perú (America/Lima); la señal actual puede variar por AutoDJ, pedidos o especiales.</span>
             </section>
 
             {/* CONTROLS BAR: SEARCH, DAY SELECTOR & SCROLL BUTTONS */}
@@ -1233,7 +1215,7 @@ export default function HorariosPage() {
                                   gap: "4px",
                                 }}
                               >
-                                ● AL AIRE AHORA
+                                ● BLOQUE PREVISTO AHORA
                               </span>
                             )}
                           </div>

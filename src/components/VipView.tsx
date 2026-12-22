@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAudio } from "@/hooks/useAudio";
 import { useShallow } from "zustand/react/shallow";
 import { VipJukeboxModal } from "./vip/VipJukeboxModal";
 import { CoinRechargeModal } from "./vip/CoinRechargeModal";
 import { RechargeStatus } from "./vip/RechargeStatus";
-import { supabase } from "@/lib/supabase";
+import { useRocolaRanking } from "@/hooks/useRocolaRanking";
 import {
   Crown,
   Zap,
@@ -21,10 +21,11 @@ interface VipViewProps {
 }
 
 export const VipView = ({ onNavigateToPlayer }: VipViewProps) => {
-  const { userProfile, puntosC, playLiveStream, isPlaying } = useAudio(
+  const { userProfile, puntosC, playLiveStream, isPlaying, isAuthenticated } = useAudio(
     useShallow((s) => ({
       userProfile: s.userProfile,
       puntosC: s.puntosC,
+      isAuthenticated: s.isAuthenticated,
       playLiveStream: s.playLiveStream,
       isPlaying: s.isPlaying,
     }))
@@ -32,46 +33,7 @@ export const VipView = ({ onNavigateToPlayer }: VipViewProps) => {
   const [isJukeboxOpen, setIsJukeboxOpen] = useState(false);
   const [isRechargeOpen, setIsRechargeOpen] = useState(false);
   const [selectedBidCoins, setSelectedBidCoins] = useState(2000);
-  const [rocolaRequests, setRocolaRequests] = useState<Array<{
-    id: string;
-    title: string;
-    artist: string;
-    requester: string;
-    dedication?: string;
-    status: string;
-    coins_paid?: number;
-    created_at: string;
-  }>>([]);
-
-  useEffect(() => {
-    const fetchRequests = async () => {
-      if (!supabase) return;
-      try {
-        const { data, error } = await supabase
-          .from("vip_song_requests")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(10);
-
-        if (!error && data) {
-          // Ordenar: Mayor número de C-Coins siempre se corona en el Puesto #1 absoluto
-          const sorted = [...data].sort((a, b) => {
-            const coinsA = a.coins_paid || (a.status === "interrupted_live" ? 2000 : 1000);
-            const coinsB = b.coins_paid || (b.status === "interrupted_live" ? 2000 : 1000);
-            if (coinsB !== coinsA) return coinsB - coinsA;
-            return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-          });
-          setRocolaRequests(sorted);
-        }
-      } catch (err) {
-        console.warn("Error fetching rocola ranking:", err);
-      }
-    };
-
-    fetchRequests();
-    const interval = setInterval(fetchRequests, 6000);
-    return () => clearInterval(interval);
-  }, []);
+  const { requests: rocolaRequests, isLoading: isLoadingRanking } = useRocolaRanking(10, 6000);
 
   const handleOpenJukebox = (suggestedCoins = 2000) => {
     setSelectedBidCoins(suggestedCoins);
@@ -164,7 +126,9 @@ export const VipView = ({ onNavigateToPlayer }: VipViewProps) => {
                 boxShadow: "2px 2px 0px var(--primary)",
               }}
             >
-              👤 @{userProfile?.name || "Oyente"} • ⚡ {(puntosC || 0).toLocaleString()} C-COINS
+              {isAuthenticated
+                ? `👤 @${userProfile?.name || "Oyente"} • ⚡ ${(puntosC || 0).toLocaleString()} C-COINS`
+                : "👤 @INVITADO • ⚡ 0 C-COINS · INICIA SESIÓN"}
             </div>
 
             <button
@@ -271,7 +235,11 @@ export const VipView = ({ onNavigateToPlayer }: VipViewProps) => {
           </span>
         </div>
 
-        {rocolaRequests.length > 0 ? (
+        {isLoadingRanking ? (
+          <div className="neo-card" style={{ backgroundColor: "var(--card-bg)", border: "3px dashed var(--primary)", padding: "30px 20px", textAlign: "center", fontWeight: 900 }}>
+            Cargando ranking…
+          </div>
+        ) : rocolaRequests.length > 0 ? (
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             {/* #1 SPOT - THE REIGNING KING */}
             {(() => {

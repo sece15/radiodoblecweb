@@ -14,7 +14,7 @@ import { VisualThemesSection } from "./profile/VisualThemesSection";
 import { AdminRoleManager } from "./profile/AdminRoleManager";
 import { EditProfileModal } from "./profile/EditProfileModal";
 import { BadgesAlbumSection } from "./profile/BadgesAlbumSection";
-import { useGamification } from "@/hooks/useGamification";
+import { useGamification, LISTENER_LEVELS } from "@/hooks/useGamification";
 
 interface ProfileViewProps {
   onNavigateToPlayer: () => void;
@@ -59,12 +59,18 @@ export const ProfileView = ({ onNavigateToPlayer }: ProfileViewProps) => {
     canSpinToday,
   } = useGamification();
 
+  // Sin sesión no se muestran datos guardados de otra visita/cuenta:
+  // el invitado ve ceros hasta iniciar sesión (el storage no se borra).
+  const displayListenedSeconds = isAuthenticated ? listenedSeconds : 0;
+  const displayCCoins = isAuthenticated ? cCoins || punkPoints : 0;
+  const displayStreakDays = isAuthenticated ? streakDays : 0;
+
   const [showEditModal, setShowEditModal] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
   // Role permissions
-  const normRole = (userProfile.role || "").trim().toUpperCase();
-  const userIsAdmin = isAdmin(userProfile.role);
+  const normRole = isAuthenticated ? (userProfile.role || "").trim().toUpperCase() : "INVITADO";
+  const userIsAdmin = isAuthenticated && isAdmin(userProfile.role);
   const canUploadPrograms = normRole === "STREAMER" || normRole === "ADMIN";
 
   // Real Database Favorites
@@ -124,13 +130,14 @@ export const ProfileView = ({ onNavigateToPlayer }: ProfileViewProps) => {
   };
 
   const handleShareProfile = async () => {
+    const shareName = isAuthenticated ? userProfile.name : "Invitado";
     const shareUrl =
       typeof window !== "undefined"
-        ? `${window.location.origin}/?user=${encodeURIComponent(userProfile.name)}`
+        ? `${window.location.origin}/?user=${encodeURIComponent(shareName)}`
         : "https://radiodoblec.com";
     const shareData = {
-      title: `Perfil de ${userProfile.name} en Radio Doble C`,
-      text: `¡Sintoniza la música independiente y programas en vivo de Radio Doble C con ${userProfile.name}! 📻⚡`,
+      title: `Perfil de ${shareName} en Radio Doble C`,
+      text: `¡Sintoniza la música independiente y programas en vivo de Radio Doble C con ${shareName}! 📻⚡`,
       url: shareUrl,
     };
 
@@ -183,18 +190,20 @@ export const ProfileView = ({ onNavigateToPlayer }: ProfileViewProps) => {
 
       {/* 2. STATS METERS */}
       <ProfileStatsCards
-        listenedSeconds={listenedSeconds}
-        cCoins={cCoins || punkPoints}
-        streakDays={streakDays}
+        listenedSeconds={displayListenedSeconds}
+        cCoins={displayCCoins}
+        streakDays={displayStreakDays}
       />
 
       {/* 2.1 BADGES & INSIGNIAS ALBUM */}
       <BadgesAlbumSection
-        listenedSeconds={listenedSeconds}
-        streakDays={streakDays}
-        savedStationsCount={savedStations.length}
-        cCoins={cCoins || punkPoints}
-        onClaimCoins={(amount) => setCCoins((prev) => (prev || 0) + amount)}
+        listenedSeconds={displayListenedSeconds}
+        streakDays={displayStreakDays}
+        savedStationsCount={isAuthenticated ? savedStations.length : 0}
+        cCoins={displayCCoins}
+        onClaimCoins={(amount) => {
+          if (isAuthenticated) setCCoins((prev) => (prev || 0) + amount);
+        }}
       />
 
       {/* 3. STREAMER / ADMIN NOTICE */}
@@ -202,11 +211,12 @@ export const ProfileView = ({ onNavigateToPlayer }: ProfileViewProps) => {
 
       {/* 4. PROGRESS & QUICK RADIO SETTINGS */}
       <RankAndSettingsCard
-        listenedSeconds={listenedSeconds}
-        currentLevelInfo={currentLevelInfo}
-        nextLevelInfo={nextLevelInfo}
-        levelProgress={levelProgress}
-        canSpinToday={canSpinToday}
+        isAuthenticated={isAuthenticated}
+        listenedSeconds={displayListenedSeconds}
+        currentLevelInfo={isAuthenticated ? currentLevelInfo : LISTENER_LEVELS[0]}
+        nextLevelInfo={isAuthenticated ? nextLevelInfo : LISTENER_LEVELS[1]}
+        levelProgress={isAuthenticated ? levelProgress : 0}
+        canSpinToday={isAuthenticated && canSpinToday}
       />
 
       {/* 5. SAVED STATIONS */}

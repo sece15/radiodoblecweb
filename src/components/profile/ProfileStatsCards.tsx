@@ -11,8 +11,8 @@ interface ProfileStatsCardsProps {
 
 export const ProfileStatsCards = ({
   listenedSeconds,
-  cCoins = 2,
-  streakDays = 1,
+  cCoins = 0,
+  streakDays = 0,
 }: ProfileStatsCardsProps) => {
   const totalSeconds = listenedSeconds || 0;
   const hoursListened = Math.floor(totalSeconds / 3600);
@@ -121,7 +121,7 @@ export const ProfileStatsCards = ({
               fontWeight: 900,
             }}
           >
-            🔥 RACHA: {streakDays} {streakDays === 1 ? "DÍA" : "DÍAS"}
+            {`🔥 RACHA: ${streakDays} ${streakDays === 1 ? "DÍA" : "DÍAS"}`}
           </div>
           <div
             style={{

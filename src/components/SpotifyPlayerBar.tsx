@@ -32,6 +32,8 @@ export const SpotifyPlayerBar = ({
     skipNext,
     skipPrevious,
     changeVolume,
+    listenersCount,
+    isStreamerLive,
   } = useAudio(
     useShallow((s) => ({
       isPlaying: s.isPlaying,
@@ -48,6 +50,8 @@ export const SpotifyPlayerBar = ({
       skipNext: s.skipNext,
       skipPrevious: s.skipPrevious,
       changeVolume: s.changeVolume,
+      listenersCount: s.listenersCount,
+      isStreamerLive: s.isStreamerLive,
     }))
   );
 
@@ -260,6 +264,11 @@ export const SpotifyPlayerBar = ({
             }}
           >
             {currentTrack.artist}
+            {currentTrack.isLive && isStreamerLive && (
+              <span style={{ fontWeight: 900 }}>
+                {" · 👥 "}{listenersCount} {listenersCount === 1 ? "oyente" : "oyentes"}
+              </span>
+            )}
           </p>
         </div>
 

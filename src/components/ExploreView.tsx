@@ -69,30 +69,34 @@ export const ExploreView = ({ onNavigateToPlayer, filteredStyle, isChatOpen = fa
   const {
     stations,
     programs,
-    playLiveStream,
     playPastBroadcast,
     playRadar,
     toggleStationLike,
-    liveShowName,
-    liveTrackTitle,
-    liveStatusText,
     currentTrack,
     isPlaying,
     togglePlayPause,
+    playLiveStream,
+    liveShowName,
+    liveTrackTitle,
+    liveStatusText,
+    listenersCount,
+    isStreamerLive,
   } = useAudio(
     useShallow((s) => ({
       stations: s.stations,
       programs: s.programs,
-      playLiveStream: s.playLiveStream,
       playPastBroadcast: s.playPastBroadcast,
       playRadar: s.playRadar,
       toggleStationLike: s.toggleStationLike,
-      liveShowName: s.liveShowName,
-      liveTrackTitle: s.liveTrackTitle,
-      liveStatusText: s.liveStatusText,
       currentTrack: s.currentTrack,
       isPlaying: s.isPlaying,
       togglePlayPause: s.togglePlayPause,
+      playLiveStream: s.playLiveStream,
+      liveShowName: s.liveShowName,
+      liveTrackTitle: s.liveTrackTitle,
+      liveStatusText: s.liveStatusText,
+      listenersCount: s.listenersCount,
+      isStreamerLive: s.isStreamerLive,
     }))
   );
 
@@ -163,10 +167,11 @@ export const ExploreView = ({ onNavigateToPlayer, filteredStyle, isChatOpen = fa
             liveShowName={liveShowName}
             liveTrackTitle={liveTrackTitle}
             liveStatusText={liveStatusText}
+            listenersCount={listenersCount}
+            isStreamerLive={isStreamerLive}
             onPlayLive={playLiveStream}
             onNavigateToPlayer={onNavigateToPlayer}
           />
-
           {/* 2. SPONSOR & PARTNER LOGOS */}
           <SponsorsSlider />
         </div>

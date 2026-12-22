@@ -1,6 +1,7 @@
 "use client";
 
-import { MouseEvent } from "react";
+import { MouseEvent, useState } from "react";
+import Image from "next/image";
 import { ShoppingCart, Trash2, Pencil } from "lucide-react";
 import { Product } from "@/types/shop";
 import { formatPrice } from "@/lib/priceUtils";
@@ -12,6 +13,7 @@ interface StoreProductCardProps {
   onAddToCart: (product: Product, color: string, size: string) => void;
   onEdit: (e: MouseEvent, product: Product) => void;
   onDelete: (e: MouseEvent, product: Product) => void;
+  priority?: boolean;
 }
 
 export const StoreProductCard = ({
@@ -21,7 +23,10 @@ export const StoreProductCard = ({
   onAddToCart,
   onEdit,
   onDelete,
+  priority = false,
 }: StoreProductCardProps) => {
+  const [imageError, setImageError] = useState(false);
+  const imageSrc = imageError || !product.imageUrl ? "/RADIO.png" : product.imageUrl;
   return (
     <div
       style={{
@@ -49,9 +54,10 @@ export const StoreProductCard = ({
             : "var(--primary)",
           position: "relative",
           cursor: "pointer",
+          backgroundColor: "var(--surface-container)",
         }}
       >
-        <div style={{ position: "relative", width: "100%", height: "100%" }}>
+        <div style={{ position: "relative", width: "100%", height: "100%", backgroundColor: "var(--surface-container)" }}>
           {product.badge && (
             <div
               style={{
@@ -129,12 +135,17 @@ export const StoreProductCard = ({
             </div>
           )}
 
-          <img
-            src={product.imageUrl}
+          {/* next/image optimiza los PNG locales de 2+ MB y los de Supabase:
+              antes un <img> lazy descargaba el archivo completo y la tarjeta
+              quedaba en blanco varios segundos. */}
+          <Image
+            src={imageSrc}
             alt={product.name}
-            loading="lazy"
-            decoding="async"
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 260px"
+            priority={priority}
+            onError={() => setImageError(true)}
+            style={{ objectFit: "cover", objectPosition: "center" }}
           />
 
           {/* Price Badge */}

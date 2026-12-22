@@ -10,23 +10,44 @@ export interface EnergyBadgeInfo {
   label: string;
 }
 
+// La parrilla se publica en hora de Perú: el "ahora" debe calcularse en
+// America/Lima, no en la zona horaria del visitante (bug: un oyente en
+// Bogotá/EE. UU. veía marcado otro bloque/programa).
+function getLimaNow() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Lima",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const weekdayMap: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return {
+    hour: Number(get("hour")) % 24,
+    minute: Number(get("minute")),
+    dayIndex: weekdayMap[get("weekday")] ?? new Date().getDay(),
+  };
+}
+
 export const useSchedule = () => {
   const [selectedDayFilter, setSelectedDayFilter] = useState<string>("all");
   const [viewMode, setViewMode] = useState<ScheduleViewMode>("grid");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Current time states
-  const [currentHour, setCurrentHour] = useState<number>(() => new Date().getHours());
-  const [currentMinute, setCurrentMinute] = useState<number>(() => new Date().getMinutes());
-  const [currentDayIndex, setCurrentDayIndex] = useState<number>(() => new Date().getDay());
+  const [currentHour, setCurrentHour] = useState<number>(() => getLimaNow().hour);
+  const [currentMinute, setCurrentMinute] = useState<number>(() => getLimaNow().minute);
+  const [currentDayIndex, setCurrentDayIndex] = useState<number>(() => getLimaNow().dayIndex);
 
   useEffect(() => {
     const updateTime = () => {
-      const now = new Date();
-      setCurrentHour(now.getHours());
-      setCurrentMinute(now.getMinutes());
-      setCurrentDayIndex(now.getDay());
+      const now = getLimaNow();
+      setCurrentHour(now.hour);
+      setCurrentMinute(now.minute);
+      setCurrentDayIndex(now.dayIndex);
     };
+    updateTime(); 
     const timer = setInterval(updateTime, 30000);
     return () => clearInterval(timer);
   }, []);

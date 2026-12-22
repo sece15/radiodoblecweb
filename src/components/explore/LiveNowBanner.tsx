@@ -8,6 +8,8 @@ interface LiveNowBannerProps {
   liveShowName: string;
   liveTrackTitle: string;
   liveStatusText: string;
+  listenersCount?: number;
+  isStreamerLive?: boolean;
   onPlayLive: () => void;
   onNavigateToPlayer: (tab?: "player" | "chat") => void;
 }
@@ -27,6 +29,8 @@ export const LiveNowBanner = ({
   liveShowName,
   liveTrackTitle,
   liveStatusText,
+  listenersCount = 0,
+  isStreamerLive = false,
   onPlayLive,
   onNavigateToPlayer,
 }: LiveNowBannerProps) => {
@@ -475,6 +479,11 @@ export const LiveNowBanner = ({
               <span style={{ fontSize: "0.7rem", fontWeight: "bold", color: "var(--on-primary-container)" }}>
                 {liveStatusText}
               </span>
+              {isStreamerLive && (
+                <span style={{ fontSize: "0.7rem", fontWeight: "bold", color: "var(--on-primary-container)" }}>
+                  👥 {listenersCount} {listenersCount === 1 ? "oyente" : "oyentes"}
+                </span>
+              )}
             </div>
           </div>
 

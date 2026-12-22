@@ -64,6 +64,14 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  images: {
+    // Fotos de tienda en Supabase Storage (y Unsplash en datos de ejemplo):
+    // sin esto next/image rechaza las URL remotas y las tarjetas quedan en blanco.
+    remotePatterns: [
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+    ],
+  },
   async redirects() {
     return [
       { source: "/programacion", destination: "/horarios", permanent: true },

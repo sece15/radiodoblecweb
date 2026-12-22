@@ -41,10 +41,10 @@ export function useGamification(customListenedSeconds?: number, customIsPlaying?
   const isPlaying = customIsPlaying !== undefined ? customIsPlaying : storeIsPlaying;
 
   // 1. C-Coins (formerly puntos)
-  const [cCoins, setCCoins] = useLocalStorage<number>("doblec_c_coins", 2);
+  const [cCoins, setCCoins] = useLocalStorage<number>("doblec_c_coins", 0);
 
   // 2. Streaks (Racha Diaria)
-  const [streakDays, setStreakDays] = useLocalStorage<number>("doblec_streak_days", 1);
+  const [streakDays, setStreakDays] = useLocalStorage<number>("doblec_streak_days", 0);
   const [lastActiveDate, setLastActiveDate] = useLocalStorage<string>("doblec_last_active_date", "");
 
   // 3. Daily Vinyl Spin

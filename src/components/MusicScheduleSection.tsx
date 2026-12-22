@@ -29,6 +29,12 @@ interface MusicScheduleSectionProps {
 
 type TimeFilter = "all" | "morning" | "afternoon" | "night" | "autodj";
 
+// Hora de Perú (America/Lima), no la del visitante: la parrilla es en hora de Lima.
+const getLimaHour = () =>
+  Number(
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", hour: "2-digit", hourCycle: "h23" }).format(new Date())
+  ) % 24;
+
 export const MusicScheduleSection = ({ onNavigateToPlayer }: MusicScheduleSectionProps) => {
   const { playLiveStream, isPlaying } = useAudio(
     useShallow((s) => ({
@@ -38,14 +44,15 @@ export const MusicScheduleSection = ({ onNavigateToPlayer }: MusicScheduleSectio
   );
   const [activeFilter, setActiveFilter] = useState<TimeFilter>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [currentHour, setCurrentHour] = useState<number>(() => new Date().getHours());
+  const [currentHour, setCurrentHour] = useState<number>(getLimaHour);
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
 
   // Update current hour every minute
   useEffect(() => {
     const updateTime = () => {
-      setCurrentHour(new Date().getHours());
+      setCurrentHour(getLimaHour());
     };
+    updateTime(); 
     const interval = setInterval(updateTime, 60000);
     return () => clearInterval(interval);
   }, []);

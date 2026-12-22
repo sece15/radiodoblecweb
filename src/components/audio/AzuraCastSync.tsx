@@ -86,14 +86,18 @@ export const AzuraCastSync = () => {
         const artist = typeof song.artist === "string" ? song.artist.trim() : "";
         const album = typeof song.album === "string" ? song.album.trim() : "";
         const rawArtwork = typeof song.art === "string" ? song.art : "";
-        const imageUrl = await resolveArtwork(artist, title, rawArtwork);
-        if (cancelled) return;
-
         const liveTitle = title || "RADIO DOBLE C";
         const liveArtist = artist || streamerName;
         const liveAlbum = album || streamerName;
         const listeners = station.listeners?.current;
         const state = audioStore.getState();
+        // Portada provisional inmediata: el metadato real se publica ya,
+        // sin esperar la búsqueda de portada en iTunes (antes la portada
+        // genérica se quedaba hasta pulsar play o hasta el siguiente poll).
+        const provisionalImageUrl =
+          rawArtwork && !isGenericArtwork(rawArtwork)
+            ? rawArtwork.replace(/^http:\/\//, "https://")
+            : state.liveImageUrl;
 
         audioStore.setState({
           isStreamerLive,
@@ -104,7 +108,7 @@ export const AzuraCastSync = () => {
           liveSongTitle: liveTitle,
           liveArtist,
           liveAlbum,
-          liveImageUrl: imageUrl,
+          liveImageUrl: provisionalImageUrl,
           liveStatusText: isStreamerLive ? "EN VIVO" : "ON AIR",
           listenersCount:
             typeof listeners === "number" && Number.isFinite(listeners) && listeners >= 0
@@ -118,10 +122,23 @@ export const AzuraCastSync = () => {
                 title: liveTitle,
                 artist: liveArtist,
                 album: liveAlbum,
-                imageUrl,
+                imageUrl: provisionalImageUrl,
                 isLive: true,
               }
             : state.currentTrack,
+        });
+
+        // Segunda pasada: portada definitiva (iTunes si la de AzuraCast es genérica).
+        const imageUrl = await resolveArtwork(artist, title, rawArtwork);
+        if (cancelled || imageUrl === provisionalImageUrl) return;
+        const latest = audioStore.getState();
+        // Solo aplicar si sigue sonando la misma pista.
+        if (latest.liveSongTitle !== liveTitle || latest.liveArtist !== liveArtist) return;
+        audioStore.setState({
+          liveImageUrl: imageUrl,
+          currentTrack: latest.currentTrack.isLive
+            ? { ...latest.currentTrack, imageUrl }
+            : latest.currentTrack,
         });
       } catch {
         // Ante un fallo temporal se conserva el último metadato válido:

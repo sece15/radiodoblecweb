@@ -13,6 +13,7 @@ interface LevelInfo {
 }
 
 interface RankAndSettingsCardProps {
+  isAuthenticated?: boolean;
   listenedSeconds: number;
   currentLevelInfo: LevelInfo;
   nextLevelInfo: LevelInfo | null;
@@ -46,6 +47,7 @@ function getDailyProgressServerSnapshot() {
 }
 
 export const RankAndSettingsCard = ({
+  isAuthenticated = true,
   listenedSeconds,
   currentLevelInfo,
   nextLevelInfo,
@@ -65,6 +67,7 @@ export const RankAndSettingsCard = ({
   let dailySecs = 0;
   let dropClaimedToday = false;
   try {
+    if (!isAuthenticated) throw new Error("guest");
     const todayStr = new Date().toISOString().split("T")[0];
     if (rawDropDate) {
       dropClaimedToday = JSON.parse(rawDropDate) === todayStr;

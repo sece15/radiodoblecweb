@@ -28,6 +28,7 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
     chatMessages,
     sendChatMessage,
     listenersCount,
+    isStreamerLive,
     isAuthenticated,
     signInWithGoogle,
     isCurrentUserBanned,
@@ -49,6 +50,7 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
       chatMessages: s.chatMessages,
       sendChatMessage: s.sendChatMessage,
       listenersCount: s.listenersCount,
+      isStreamerLive: s.isStreamerLive,
       isAuthenticated: s.isAuthenticated,
       signInWithGoogle: s.signInWithGoogle,
       isCurrentUserBanned: s.isCurrentUserBanned,
@@ -500,9 +502,9 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
                   <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#FF0D43" }} className="pulse-dot" />
                   SALA EN DIRECTO
                 </div>
-                {currentTrack.isLive && (
+                {currentTrack.isLive && isStreamerLive && (
                   <div style={{ fontSize: "0.6rem", fontWeight: 900, color: "var(--primary)" }}>
-                    👥 {activeAudienceCount} OYENTES
+                    👥 {activeAudienceCount} {activeAudienceCount === 1 ? "OYENTE" : "OYENTES"}
                   </div>
                 )}
               </div>
@@ -608,9 +610,9 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
                 </div>
               </div>
 
-              {currentTrack.isLive && (
+              {currentTrack.isLive && isStreamerLive && (
                 <div
-                  title={`${activeAudienceCount} oyentes en vivo`}
+                  title={`${activeAudienceCount} ${activeAudienceCount === 1 ? "oyente" : "oyentes"} en vivo`}
                   style={{
                     backgroundColor: "var(--primary)",
                     padding: "3px 8px",
@@ -625,7 +627,7 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
                   }}
                 >
                   <User size={10} style={{ color: "var(--on-primary)", fill: "var(--on-primary)" }} />
-                  <span>{activeAudienceCount} OYENTES</span>
+                  <span>{activeAudienceCount} {activeAudienceCount === 1 ? "OYENTE" : "OYENTES"}</span>
                 </div>
               )}
             </div>
