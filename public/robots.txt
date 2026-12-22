@@ -1,10 +1,13 @@
-# robots.txt for Radio Doble C (https://radiodoblec.com)
+# robots.txt for Radio Doble C (https://www.radiodoblec.com)
 User-agent: *
 Allow: /
 Disallow: /api/
 
-# AI Crawlers & Generative Engine Optimization (GEO)
+# AI search and answer engines
 User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: ChatGPT-User
@@ -19,14 +22,7 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-User-agent: Claude-Web
-Allow: /
-
 User-agent: Applebot-Extended
 Allow: /
 
-User-agent: Bytespider
-Allow: /
-
-# Sitemaps and AI Documentation
-Sitemap: https://radiodoblec.com/sitemap.xml
+Sitemap: https://www.radiodoblec.com/sitemap.xml

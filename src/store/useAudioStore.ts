@@ -26,6 +26,7 @@ export interface AudioStoreState {
     imageUrl: string;
     streamUrl: string;
     isLive: boolean;
+    stationId?: string;
     vipRequester?: string;
     dedication?: string;
     isVipSong?: boolean;
@@ -125,6 +126,10 @@ export interface AudioStoreState {
   isStreamerLive: boolean;
   liveShowName: string;
   liveTrackTitle: string;
+  liveSongTitle: string;
+  liveArtist: string;
+  liveAlbum: string;
+  liveImageUrl: string;
   liveStatusText: string;
   listenersCount: number;
   activeTheme: string;
@@ -243,6 +248,10 @@ export const initialStoreState: AudioStoreState = {
   isStreamerLive: false,
   liveShowName: "RADIO DOBLE C ONLINE",
   liveTrackTitle: "RADIO DOBLE C - SEÑAL EN VIVO",
+  liveSongTitle: "RADIO DOBLE C",
+  liveArtist: "Capitán Doble C",
+  liveAlbum: "RADIO DOBLE C ONLINE",
+  liveImageUrl: "/RADIO.png",
   liveStatusText: "ON AIR",
   listenersCount: 0,
   activeTheme: "PUNK_NEON",

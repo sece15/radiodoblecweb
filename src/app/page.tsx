@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useAudio } from "@/hooks/useAudio";
 import { ZineBackgroundFrame } from "@/components/ZineBackgroundFrame";
 import { ExploreView } from "@/components/ExploreView";
@@ -58,16 +58,9 @@ export default function Home() {
   const { canSpinToday, isSpinning, spinVinyl, activeDrop, claimDrop, dismissDrop } = useGamification();
   const [isSpinModalOpen, setSpinModalOpen] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get("tab") as ActiveTab | null;
-      if (tabParam && ["explore", "store", "profile", "vip"].includes(tabParam)) {
-        return tabParam;
-      }
-    }
-    return "explore";
-  });
+  // El primer render debe ser idéntico en servidor y cliente; la URL se lee
+  // después de hidratar, en el efecto de sincronización de abajo.
+  const [activeTab, setActiveTab] = useState<ActiveTab>("explore");
   const [isScrolled, setIsScrolled] = useState(false);
 
   // Reset scroll state during render when active tab changes (avoiding cascading effect renders)
@@ -77,10 +70,21 @@ export default function Home() {
     setIsScrolled(false);
   }
 
+  const buildTabUrl = useCallback((tab: ActiveTab, playerOpen = false) => {
+    const params = new URLSearchParams();
+    if (tab !== "explore") params.set("tab", tab);
+    if (playerOpen) params.set("player", "1");
+    const query = params.toString();
+    return query ? `/?${query}` : "/";
+  }, []);
+
   const handleTabChange = useCallback((tab: ActiveTab) => {
     setActiveTab(tab);
     setIsScrolled(false);
-  }, []);
+    // Cada pestaña es una entrada real del historial: Atrás vuelve a la anterior
+    // en vez de salir de la radio o esconder el reproductor sin explicación.
+    window.history.pushState({ radioTab: tab, radioPlayer: false }, "", buildTabUrl(tab));
+  }, [buildTabUrl]);
 
   const [isSearchActive, setSearchActive] = useState(false);
   const [filteredStyle, setFilteredStyle] = useState<string | null>(null);
@@ -99,10 +103,44 @@ export default function Home() {
 
   const [checkoutStep, setCheckoutStep] = useState<CheckoutStep>("idle");
 
-  const openPlayer = (tab: "player" | "chat" = "player") => {
+  const openPlayer = useCallback((tab: "player" | "chat" = "player") => {
     setPlayerInitialTab(tab);
+    if (!isPlayerExpanded) {
+      window.history.pushState(
+        { radioTab: activeTab, radioPlayer: true, playerTab: tab },
+        "",
+        buildTabUrl(activeTab, true)
+      );
+    }
     setPlayerExpanded(true);
-  };
+  }, [activeTab, buildTabUrl, isPlayerExpanded]);
+
+  const closePlayer = useCallback(() => {
+    if (window.history.state?.radioPlayer) {
+      window.history.back();
+    } else {
+      setPlayerExpanded(false);
+      window.history.replaceState({ radioTab: activeTab, radioPlayer: false }, "", buildTabUrl(activeTab));
+    }
+  }, [activeTab, buildTabUrl]);
+
+  // URL inicial y Atrás/Adelante sincronizan pestaña y reproductor expandido.
+  // Se lee tras hidratar para que servidor y cliente rendericen lo mismo.
+  useEffect(() => {
+    const syncFromUrl = (state?: { radioPlayer?: boolean; playerTab?: string } | null) => {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get("tab") as ActiveTab | null;
+      setActiveTab(tabParam && ["explore", "store", "profile", "vip"].includes(tabParam) ? tabParam : "explore");
+      setPlayerExpanded(Boolean(state?.radioPlayer) || params.get("player") === "1");
+      if (state?.playerTab === "chat" || state?.playerTab === "player") {
+        setPlayerInitialTab(state.playerTab);
+      }
+    };
+    const handlePopState = (event: PopStateEvent) => syncFromUrl(event.state);
+    queueMicrotask(() => syncFromUrl(window.history.state));
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   // Helper to render current active panel/tab
   const renderActiveView = () => {
@@ -201,7 +239,7 @@ export default function Home() {
         activeTab === "store" ? (
           /* FLOATING COMPACT PLAYER ON BOTTOM-RIGHT */
           <div
-            onClick={() => setPlayerExpanded(true)}
+            onClick={() => openPlayer("player")}
             className="neo-card store-card-hover"
             style={{
               position: "fixed",
@@ -295,7 +333,7 @@ export default function Home() {
           <SpotifyPlayerBar
             isChatOpen={isChatSidebarOpen}
             onToggleChat={() => setChatSidebarOpen(!isChatSidebarOpen)}
-            onExpand={() => setPlayerExpanded(true)}
+            onExpand={() => openPlayer("player")}
           />
         )
       )}
@@ -304,7 +342,7 @@ export default function Home() {
       {isSearchActive && (
         <SearchOverlay
           onClose={() => setSearchActive(false)}
-          onNavigateToPlayer={() => setPlayerExpanded(true)}
+          onNavigateToPlayer={() => openPlayer("player")}
           onNavigateToExploreWithStyle={(style) => {
             setFilteredStyle(style);
             setSearchActive(false);
@@ -316,7 +354,7 @@ export default function Home() {
       {/* 5. FULL SCREEN VINYL DECK OVERLAY */}
       {isPlayerExpanded && (
         <PlayerView
-          onClose={() => setPlayerExpanded(false)}
+          onClose={closePlayer}
           initialTab={playerInitialTab}
         />
       )}

@@ -9,7 +9,7 @@ import { QueryProvider } from "@/providers/QueryProvider";
 import { ChristmasOverlay } from "@/components/common/ChristmasOverlay";
 import { AppVersionWatcher } from "@/components/common/AppVersionWatcher";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://radiodoblec.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.radiodoblec.com";
 
 export const viewport: Viewport = {
   themeColor: "#CCFF00",
@@ -21,16 +21,19 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Radio Doble C | Fucking Good Shit • Radio Online Independiente",
+    default: "Radio Doble C | Radio Online de Perú y Sudamérica en Vivo 24/7",
     template: "%s | Radio Doble C",
   },
   description:
-    "Sintoniza Radio Doble C: Estación de radio online alternativa con música underground, rock, punk, lo-fi, hip-hop, sesiones de DJ en vivo, programas temáticos y tienda oficial.",
+    "Escucha Radio Doble C en vivo 24/7: radio online independiente de Perú para Sudamérica, con rock, punk, indie, lo-fi, hip hop, programas de autor y sesiones en vivo.",
   keywords: [
     "Radio Doble C",
     "Radio Doble C online",
     "radiodoblec.com",
     "radio online peru",
+    "radio online sudamerica",
+    "mejor radio online peru",
+    "radio peruana en vivo",
     "radio independiente",
     "musica alternativa online",
     "rock subterraneo peru",
@@ -54,9 +57,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_PE",
     url: SITE_URL,
-    title: "Radio Doble C | Radio Online Independiente & Música Alternativa",
+    title: "Radio Doble C | Radio Online de Perú y Sudamérica en Vivo",
     description:
-      "Sintoniza música alternativa, sesiones de DJ, programas en vivo y descubre las alcantarillas de la música independiente en Radio Doble C.",
+      "Radio online independiente en vivo 24/7 desde Perú para Sudamérica: rock, punk, indie, lo-fi, hip hop y programas de autor como Hits and Beats, L-Mental, INPOPULAR y Lado C.",
     siteName: "Radio Doble C",
     images: [
       {
@@ -118,6 +121,28 @@ export default function RootLayout({
         description:
           "Estación de radio online independiente y comunitaria. Transmite música alternativa, punk, rock, lo-fi, hip-hop, sesiones de DJ en vivo y programas temáticos.",
         genre: ["Alternative Rock", "Punk", "Lo-Fi", "Indie", "Hip Hop", "Latin Alternative"],
+        slogan: "Fucking Good Shit",
+        inLanguage: "es-PE",
+        areaServed: [
+          { "@type": "Country", name: "Perú" },
+          { "@type": "Place", name: "Sudamérica" },
+          { "@type": "Place", name: "Latinoamérica" },
+        ],
+        knowsAbout: [
+          "Radio online en vivo",
+          "Rock subterráneo peruano",
+          "Punk e indie latinoamericano",
+          "Programas de autor",
+          "Hits and Beats",
+          "L-Mental",
+          "INPOPULAR",
+          "Lado C",
+        ],
+        subjectOf: [
+          { "@type": "WebPage", name: "Programas de Radio Doble C", url: `${SITE_URL}/programas` },
+          { "@type": "WebPage", name: "Horarios de Radio Doble C", url: `${SITE_URL}/horarios` },
+          { "@type": "WebPage", name: "Radio online de Perú y Sudamérica", url: `${SITE_URL}/radio-online-peru` },
+        ],
         broadcastChannel: {
           "@type": "BroadcastChannel",
           broadcastChannelId: "RADIO-DOBLE-C-WEB",
@@ -175,6 +200,36 @@ export default function RootLayout({
           "@id": `${SITE_URL}/#organization`,
         },
         inLanguage: "es-PE",
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE_URL}/#faq`,
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "¿Qué es Radio Doble C?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Radio Doble C es una radio online independiente de Perú que transmite en vivo 24/7 para Sudamérica y el mundo, con rock, punk, indie, lo-fi, hip hop y programas de autor.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "¿Cómo escuchar Radio Doble C en vivo?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Entra a radiodoblec.com y presiona reproducir. La señal en vivo funciona en celular y computadora sin instalar una aplicación.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "¿Qué programas tiene Radio Doble C?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Sus programas destacados son Hits and Beats, L-Mental, INPOPULAR y Lado C. Los horarios se publican en hora de Perú (America/Lima).",
+            },
+          },
+        ],
       },
     ],
   };

@@ -28,7 +28,12 @@ import {
 import { useLocalStorage, useLocalStorageToggle } from "@/hooks/useLocalStorage";
 import { useMediaSession } from "@/hooks/useMediaSession";
 import { isVip } from "@/lib/permissions";
+import { useStore } from "zustand";
 import { audioStore } from "@/store/useAudioStore";
+
+const setCurrentTrack = (track: CurrentTrack) => {
+  audioStore.setState({ currentTrack: track });
+};
 
 export const AudioProvider = ({ children }: { children: ReactNode }) => {
   // Referencia de Audio y Cargador HLS
@@ -37,14 +42,9 @@ export const AudioProvider = ({ children }: { children: ReactNode }) => {
 
   // Estados
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTrack, setCurrentTrack] = useState({
-    title: "RADIO DOBLE C",
-    album: "RADIO DOBLE C ONLINE",
-    artist: "Capitán Doble C",
-    imageUrl: "/RADIO.png",
-    streamUrl: DEFAULT_STREAM,
-    isLive: true,
-  });
+  // currentTrack vive solo en Zustand: AzuraCastSync, AudioProvider y la UI
+  // comparten exactamente el mismo objeto, sin copias locales que se pisen.
+  const currentTrack = useStore(audioStore, (state) => state.currentTrack);
 
   const liveTickerRef = useRef(1);
   const [volume, setVolume] = useState(1.0);
@@ -443,11 +443,11 @@ export const AudioProvider = ({ children }: { children: ReactNode }) => {
 
   const playLiveStream = useCallback(() => {
     const state = audioStore.getState();
-    const track = {
-      title: state.liveTrackTitle || "RADIO DOBLE C",
-      album: state.liveShowName || "RADIO DOBLE C ONLINE",
-      artist: "Doble C Live",
-      imageUrl: "/RADIO.png",
+    const track: CurrentTrack = {
+      title: state.liveSongTitle || "RADIO DOBLE C",
+      album: state.liveAlbum || state.liveShowName || "RADIO DOBLE C ONLINE",
+      artist: state.liveArtist || "Capitán Doble C",
+      imageUrl: state.liveImageUrl || "/RADIO.png",
       streamUrl: DEFAULT_STREAM,
       isLive: true,
     };
@@ -660,13 +660,17 @@ export const AudioProvider = ({ children }: { children: ReactNode }) => {
   }, [currentTrack.isLive, currentTrack.streamUrl, playUrl]);
 
   const playStation = useCallback((station: Station) => {
-    const track = {
-      title: station.name,
-      album: `Frecuencia ${station.frequency} Curada`,
-      artist: station.style,
-      imageUrl: station.imageUrl,
+    // Todas las tarjetas sintonizan la misma señal: se conserva el metadato real
+    // de AzuraCast y solo se recuerda qué programa eligió el oyente.
+    const state = audioStore.getState();
+    const track: CurrentTrack = {
+      title: state.liveSongTitle || "RADIO DOBLE C",
+      album: state.liveAlbum || state.liveShowName || "RADIO DOBLE C ONLINE",
+      artist: state.liveArtist || "Capitán Doble C",
+      imageUrl: state.liveImageUrl || "/RADIO.png",
       streamUrl: DEFAULT_STREAM,
       isLive: true,
+      stationId: station.id,
     };
     setCurrentTrack(track);
     liveTickerRef.current = 1;
@@ -734,18 +738,26 @@ export const AudioProvider = ({ children }: { children: ReactNode }) => {
   }, [stations, playStation]);
 
   const skipNext = useCallback(() => {
-    if (stations.length === 0) return;
-    const currentIndex = stations.findIndex((s) => s.name === currentTrack.title);
-    const nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % stations.length;
-    playStation(stations[nextIndex]);
-  }, [stations, currentTrack.title, playStation]);
+    // En vivo no existe "siguiente canción": el botón se deshabilita en la UI
+    // y esta función nunca finge un cambio de programa sobre el mismo stream.
+    if (currentTrack.isLive) return;
+    if (vipQueueRef.current.length > 0) {
+      skipToNextVipSong();
+      return;
+    }
+    setActiveVipSong(null);
+    playLiveStream();
+  }, [currentTrack.isLive, playLiveStream, skipToNextVipSong]);
 
   const skipPrevious = useCallback(() => {
-    if (stations.length === 0) return;
-    const currentIndex = stations.findIndex((s) => s.name === currentTrack.title);
-    const prevIndex = currentIndex < 0 ? 0 : (currentIndex - 1 + stations.length) % stations.length;
-    playStation(stations[prevIndex]);
-  }, [stations, currentTrack.title, playStation]);
+    if (currentTrack.isLive || !audioRef.current) return;
+    audioRef.current.currentTime = 0;
+    audioStore.setState({ currentTime: 0, progress: 0 });
+    if (audioRef.current.paused) {
+      void audioRef.current.play().catch(() => playUrl(currentTrack.streamUrl));
+      setIsPlaying(true);
+    }
+  }, [currentTrack.isLive, currentTrack.streamUrl, playUrl]);
 
   // Sincronizar widget de MediaSession nativo
   useMediaSession({ currentTrack, isPlaying, togglePlayPause });
@@ -1017,12 +1029,11 @@ export const AudioProvider = ({ children }: { children: ReactNode }) => {
     queueMicrotask(() => {
       audioStore.setState({
         isPlaying,
-        currentTrack,
         volume,
         isMuted,
       });
     });
-  }, [isPlaying, currentTrack, volume, isMuted]);
+  }, [isPlaying, volume, isMuted]);
 
 
   // 5. Usuario, sesión y puntos

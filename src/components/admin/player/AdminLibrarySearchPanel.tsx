@@ -14,6 +14,7 @@ interface AdminLibrarySearchPanelProps {
   hasMoreTracks: boolean;
   isLoadingLibrary: boolean;
   isFetchingLibrary: boolean;
+  isLoadingMoreTracks: boolean;
   searchQuery: string;
   enqueuingId: string | number | null;
   enqueuedIds: Record<string, boolean>;
@@ -34,6 +35,7 @@ export function AdminLibrarySearchPanel({
   hasMoreTracks,
   isLoadingLibrary,
   isFetchingLibrary,
+  isLoadingMoreTracks,
   searchQuery,
   enqueuingId,
   enqueuedIds,
@@ -244,7 +246,7 @@ export function AdminLibrarySearchPanel({
             type="text"
             value={searchQuery}
             onChange={(e) => onChangeSearch(e.target.value)}
-            placeholder="Buscar al instante por artista, título o archivo..."
+            placeholder="Buscar en el servidor por artista, título o archivo..."
             className="neo-input"
             style={{
               width: "100%",
@@ -281,14 +283,14 @@ export function AdminLibrarySearchPanel({
           <span>
             <ListMusic size={12} style={{ display: "inline", marginRight: "4px" }} />
             {isLoadingLibrary
-              ? "Cargando biblioteca completa de la radio..."
+              ? "Cargando el primer bloque de canciones..."
               : `Mostrando ${visibleTracks.length} de ${filteredTracksCount} canciones (${totalTracks} en total)`}
           </span>
         </div>
 
         <div
           onScroll={(e) => {
-            if (!hasMoreTracks) return;
+            if (!hasMoreTracks || isLoadingMoreTracks) return;
             const el = e.currentTarget;
             if (el.scrollTop + el.clientHeight >= el.scrollHeight - 80) {
               onLoadMoreTracks();
@@ -437,6 +439,7 @@ export function AdminLibrarySearchPanel({
               {hasMoreTracks && (
                 <button
                   type="button"
+                  disabled={isLoadingMoreTracks}
                   onClick={onLoadMoreTracks}
                   style={{
                     padding: "9px 12px",
@@ -446,10 +449,12 @@ export function AdminLibrarySearchPanel({
                     borderTop: "1.5px dashed var(--primary)",
                     fontSize: "0.68rem",
                     fontWeight: 900,
-                    cursor: "pointer",
+                    cursor: isLoadingMoreTracks ? "wait" : "pointer",
                   }}
                 >
-                  Desplaza o haz clic para cargar 50 canciones más ({filteredTracksCount - visibleTracks.length} restantes)
+                  {isLoadingMoreTracks
+                    ? "Cargando el siguiente bloque..."
+                    : `Desplaza o haz clic para cargar 50 canciones más (${Math.max(0, filteredTracksCount - visibleTracks.length)} restantes)`}
                 </button>
               )}
             </>

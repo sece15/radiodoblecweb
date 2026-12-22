@@ -16,6 +16,16 @@ export interface AdminRadioTrack {
 export interface AdminMediaSearchResponse {
   total: number;
   tracks: AdminRadioTrack[];
+  offset?: number;
+  limit?: number;
+  has_more?: boolean;
+  next_offset?: number | null;
+}
+
+/** Bloque de biblioteca anotado por el cliente para paginar sin perder contexto. */
+export interface AdminMediaPage extends AdminMediaSearchResponse {
+  requestedOffset: number;
+  requestedLimit: number;
 }
 
 export interface AdminRadioPlaylist {

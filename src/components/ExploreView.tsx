@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { RADIO_BANNERS, SHOW_SIDE_BANNERS } from "@/constants/banners";
 import styles from "./ExploreView.module.css";
 import { useAudio } from "@/hooks/useAudio";
@@ -206,7 +207,7 @@ export const ExploreView = ({ onNavigateToPlayer, filteredStyle, isChatOpen = fa
         stations={filteredStations}
         programs={programs}
         isPlaying={isPlaying}
-        currentTrackTitle={currentTrack.title}
+        currentStationId={currentTrack.stationId}
         onSelectHostProgram={setSelectedHostProgram}
         onToggleLike={toggleStationLike}
         onShare={handleShareStation}
@@ -227,6 +228,12 @@ export const ExploreView = ({ onNavigateToPlayer, filteredStyle, isChatOpen = fa
         onNavigateToPlayer={onNavigateToPlayer}
         onOpenDjModal={() => setDjModalOpen(true)}
       />
+
+      <nav aria-label="Información de Radio Doble C" style={{ display: "flex", flexWrap: "wrap", gap: 16, padding: "18px 4px", fontWeight: 800 }}>
+        <Link href="/radio-online-peru">Radio online de Perú y Sudamérica</Link>
+        <Link href="/programas">Programas de Radio Doble C</Link>
+        <Link href="/horarios">Horarios en hora de Perú</Link>
+      </nav>
 
       {/* 7. AVISO LEGAL */}
       <CopyrightDisclaimer />

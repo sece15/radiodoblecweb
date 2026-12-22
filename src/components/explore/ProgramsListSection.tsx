@@ -7,7 +7,7 @@ interface ProgramsListSectionProps {
   stations: Station[];
   programs: RadioProgram[];
   isPlaying: boolean;
-  currentTrackTitle: string;
+  currentStationId?: string;
   onSelectHostProgram: (program: RadioProgram) => void;
   onToggleLike: (stationId: string) => void;
   onShare: (stationName: string) => void;
@@ -17,7 +17,7 @@ export const ProgramsListSection = ({
   stations,
   programs,
   isPlaying,
-  currentTrackTitle,
+  currentStationId,
   onSelectHostProgram,
   onToggleLike,
   onShare,
@@ -38,7 +38,7 @@ export const ProgramsListSection = ({
         {stations.map((station, idx) => {
           const rotations = [-0.5, 0.8, -0.3];
           const rot = rotations[idx % rotations.length];
-          const isCurrent = isPlaying && currentTrackTitle === station.name;
+          const isCurrent = isPlaying && currentStationId === station.id;
           return (
             <div
               key={station.id}

@@ -64,6 +64,12 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  async redirects() {
+    return [
+      { source: "/programacion", destination: "/horarios", permanent: true },
+      { source: "/programa", destination: "/programas", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

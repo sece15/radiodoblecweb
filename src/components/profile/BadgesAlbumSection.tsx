@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { Award, Gift } from "lucide-react";
 
 interface BadgesAlbumSectionProps {
@@ -23,6 +23,23 @@ interface BadgeDef {
 
 const CLAIMED_BADGES_KEY = "doblec_claimed_badges_v1";
 
+function subscribeToClaimedBadges(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  return () => window.removeEventListener("storage", onStoreChange);
+}
+
+function getClaimedBadgesSnapshot() {
+  try {
+    return window.localStorage.getItem(CLAIMED_BADGES_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function getClaimedBadgesServerSnapshot() {
+  return null;
+}
+
 export const BadgesAlbumSection = ({
   listenedSeconds,
   streakDays,
@@ -31,19 +48,18 @@ export const BadgesAlbumSection = ({
   onClaimCoins,
 }: BadgesAlbumSectionProps) => {
   const hours = Math.floor((listenedSeconds || 0) / 3600);
-  const [claimedIds, setClaimedIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(CLAIMED_BADGES_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setClaimedIds(parsed as string[]);
-      }
-    } catch {
-      // Ignorar errores de almacenamiento
-    }
-  }, []);
+  const rawClaimedIds = useSyncExternalStore(
+    subscribeToClaimedBadges,
+    getClaimedBadgesSnapshot,
+    getClaimedBadgesServerSnapshot
+  );
+  let claimedIds: string[] = [];
+  try {
+    const parsed = rawClaimedIds ? JSON.parse(rawClaimedIds) : [];
+    if (Array.isArray(parsed)) claimedIds = parsed as string[];
+  } catch {
+    // Ignorar errores de almacenamiento
+  }
 
   const BADGES: BadgeDef[] = [
     {
@@ -125,9 +141,9 @@ export const BadgesAlbumSection = ({
   const handleClaimBadge = (badge: BadgeDef) => {
     if (!badge.unlocked || claimedIds.includes(badge.id)) return;
     const next = [...claimedIds, badge.id];
-    setClaimedIds(next);
     try {
       window.localStorage.setItem(CLAIMED_BADGES_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event("storage"));
     } catch {
       // Ignorar
     }

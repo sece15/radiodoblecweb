@@ -63,8 +63,10 @@ export function useModalIsolation(
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onEscapeRef = useRef(onEscape);
   const onSpaceRef = useRef(onSpace);
-  onEscapeRef.current = onEscape;
-  onSpaceRef.current = onSpace;
+  useEffect(() => {
+    onEscapeRef.current = onEscape;
+    onSpaceRef.current = onSpace;
+  });
 
   const isTopModal = useCallback(() => {
     if (!modalIdRef.current || openModalStack.length === 0) return false;

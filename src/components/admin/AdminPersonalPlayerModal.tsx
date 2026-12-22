@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, ChangeEvent, FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, ChangeEvent, FormEvent } from "react";
 import { NeoModal } from "@/components/common/NeoModal";
 import { AdminVoiceRecorderPanel } from "@/components/admin/AdminVoiceRecorderPanel";
 import { AdminLiveQueuePanel } from "@/components/admin/AdminLiveQueuePanel";
@@ -100,9 +100,23 @@ export const AdminPersonalPlayerModal = ({
     }))
   );
 
-  // TanStack React Query hooks (caché de servidor 5 min, filtrado local instantáneo)
+  // Búsqueda en servidor con pausa breve: no se pide un bloque por cada tecla.
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearchQuery(searchQuery), 300);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+  const selectedPlaylistId = selectedFilterPlaylistId
+    ? Number(selectedFilterPlaylistId)
+    : null;
+
+  // Biblioteca por bloques de 50 desde el servidor (caché de 5 min por filtro).
   const playlistsQuery = useAdminPlaylists(queriesEnabled);
-  const mediaQuery = useAdminMediaCatalog(queriesEnabled);
+  const mediaQuery = useAdminMediaCatalog(
+    queriesEnabled,
+    debouncedSearchQuery,
+    Number.isFinite(selectedPlaylistId) ? selectedPlaylistId : null
+  );
   const queueQuery = useAdminQueue(queriesEnabled);
   const skipNextMutation = useAdminSkipNext();
   const enqueueMutation = useAdminEnqueueTrack();
@@ -112,24 +126,30 @@ export const AdminPersonalPlayerModal = ({
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Paginación progresiva en scroll (50 en 50 para no pintar 300+ nodos DOM de golpe)
-  const PAGE_SIZE = 50;
-  const filterKey = `${selectedFilterPlaylistId}::${searchQuery.trim().toLowerCase()}`;
-  const [pagination, setPagination] = useState<{ key: string; count: number }>({
-    key: "",
-    count: PAGE_SIZE,
-  });
-  const visibleCount = pagination.key === filterKey ? pagination.count : PAGE_SIZE;
-
   const playlists = useMemo(
     () => playlistsQuery.data?.playlists ?? [],
     [playlistsQuery.data?.playlists]
   );
-  const allTracks = useMemo(
-    () => mediaQuery.data?.tracks ?? [],
-    [mediaQuery.data?.tracks]
-  );
-  const totalTracks = mediaQuery.data?.total ?? allTracks.length;
+  // Solo están en memoria los bloques ya pedidos; se deduplica por id por si
+  // el respaldo por límite creciente repite el comienzo del catálogo.
+  const allTracks = useMemo(() => {
+    const byId = new Map<string, AdminRadioTrack>();
+    for (const page of mediaQuery.data?.pages ?? []) {
+      for (const track of page.tracks) byId.set(String(track.id), track);
+    }
+    return [...byId.values()];
+  }, [mediaQuery.data?.pages]);
+  const filteredTracksCount =
+    mediaQuery.data?.pages[0]?.total ?? allTracks.length;
+  // El total general sale del primer bloque sin filtro; no hace falta un
+  // segundo pedido limit=1 que obligue al resolver a escanear otra vez.
+  const [knownTotalTracks, setKnownTotalTracks] = useState<number | null>(null);
+  const isUnfiltered = !debouncedSearchQuery.trim() && selectedPlaylistId === null;
+  const unfilteredTotal = isUnfiltered ? mediaQuery.data?.pages[0]?.total : undefined;
+  if (unfilteredTotal && unfilteredTotal !== knownTotalTracks) {
+    setKnownTotalTracks(unfilteredTotal);
+  }
+  const totalTracks = unfilteredTotal ?? knownTotalTracks ?? filteredTracksCount;
   const uploadPlaylistId =
     selectedUploadPlaylistId ?? playlistsQuery.data?.default_upload_playlist_id ?? 22;
 
@@ -196,56 +216,13 @@ export const AdminPersonalPlayerModal = ({
     return err instanceof Error ? err.message : "No se pudo cargar la biblioteca de la radio.";
   }, [playlistsQuery.error, mediaQuery.error]);
 
-  // Local filtering by playlist_id and search text (instant, zero extra requests)
-  const filteredTracks = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const selectedPlIdNum = selectedFilterPlaylistId ? Number(selectedFilterPlaylistId) : null;
-    const selectedPlObj =
-      selectedPlIdNum !== null ? playlists.find((p) => p.id === selectedPlIdNum) : null;
-    const selectedPlNameLower = selectedPlObj?.name?.toLowerCase() ?? null;
-
-    return allTracks.filter((track) => {
-      if (selectedPlIdNum !== null) {
-        const trackPlaylists = Array.isArray(track.playlists) ? track.playlists : [];
-        const matchesPlaylist = trackPlaylists.some((entry) => {
-          if (typeof entry === "number") return entry === selectedPlIdNum;
-          if (typeof entry === "string") {
-            if (entry === String(selectedPlIdNum)) return true;
-            if (selectedPlNameLower && entry.toLowerCase() === selectedPlNameLower) return true;
-            return false;
-          }
-          if (typeof entry === "object" && entry !== null) {
-            const obj = entry as { id?: number | string; name?: string };
-            if (obj.id !== undefined && Number(obj.id) === selectedPlIdNum) return true;
-            if (selectedPlNameLower && obj.name?.toLowerCase() === selectedPlNameLower) return true;
-          }
-          return false;
-        });
-        if (!matchesPlaylist) return false;
-      }
-
-      if (q) {
-        const haystack =
-          `${track.artist || ""} ${track.title || ""} ${track.text || ""} ${track.path || ""}`.toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
-
-      return true;
-    });
-  }, [allTracks, playlists, searchQuery, selectedFilterPlaylistId]);
-
-  const visibleTracks = useMemo(
-    () => filteredTracks.slice(0, visibleCount),
-    [filteredTracks, visibleCount]
-  );
-  const hasMoreTracks = visibleCount < filteredTracks.length;
+  // El servidor ya filtró por búsqueda y playlist; aquí solo están los bloques cargados.
+  const visibleTracks = allTracks;
+  const hasMoreTracks = Boolean(mediaQuery.hasNextPage);
 
   const handleLoadMoreTracks = () => {
-    if (!hasMoreTracks) return;
-    setPagination({
-      key: filterKey,
-      count: Math.min(filteredTracks.length, visibleCount + PAGE_SIZE),
-    });
+    if (!mediaQuery.hasNextPage || mediaQuery.isFetchingNextPage) return;
+    void mediaQuery.fetchNextPage();
   };
 
   if (!isOpen || !isExactAdmin) return null;
@@ -387,18 +364,20 @@ export const AdminPersonalPlayerModal = ({
             selectedFilterPlaylistId={selectedFilterPlaylistId}
             totalTracks={totalTracks}
             allTracksCount={allTracks.length}
-            filteredTracksCount={filteredTracks.length}
+            filteredTracksCount={filteredTracksCount}
             visibleTracks={visibleTracks}
             hasMoreTracks={hasMoreTracks}
             isLoadingLibrary={isLoadingLibrary}
             isFetchingLibrary={isFetchingLibrary}
+            isLoadingMoreTracks={mediaQuery.isFetchingNextPage}
             searchQuery={searchQuery}
             enqueuingId={enqueuingId}
             enqueuedIds={enqueuedIds}
             onSelectPlaylist={setSelectedFilterPlaylistId}
             onRefreshLibrary={() => {
-              playlistsQuery.refetch();
-              mediaQuery.refetch();
+              void playlistsQuery.refetch();
+              void mediaQuery.refetch();
+              setKnownTotalTracks(null);
             }}
             onChangeSearch={setSearchQuery}
             onEnqueueTrack={handleEnqueueTrack}

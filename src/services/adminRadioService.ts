@@ -106,7 +106,8 @@ export async function adminFetchPlaylists(): Promise<AdminPlaylistsResponse> {
 export async function adminSearchMedia(
   q = "",
   playlistId?: number | null,
-  limit = 1000
+  limit = 50,
+  offset = 0
 ): Promise<AdminMediaSearchResponse> {
   const token = await getAdminAccessToken();
   const params = new URLSearchParams();
@@ -114,6 +115,7 @@ export async function adminSearchMedia(
     params.set("q", q.trim());
   }
   params.set("limit", String(limit));
+  params.set("offset", String(offset));
   if (typeof playlistId === "number" && Number.isFinite(playlistId)) {
     params.set("playlist_id", String(playlistId));
   }

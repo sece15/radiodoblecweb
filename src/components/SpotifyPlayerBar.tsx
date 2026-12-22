@@ -303,12 +303,15 @@ export const SpotifyPlayerBar = ({
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
           <button
             onClick={skipPrevious}
-            aria-label="Canción anterior"
+            disabled={currentTrack.isLive}
+            aria-label={currentTrack.isLive ? "Anterior no disponible en la señal en vivo" : "Reiniciar canción"}
+            title={currentTrack.isLive ? "En vivo no se puede retroceder de canción" : "Reiniciar canción"}
             style={{
               background: "none",
               border: "none",
-              cursor: "pointer",
+              cursor: currentTrack.isLive ? "not-allowed" : "pointer",
               color: "var(--primary)",
+              opacity: currentTrack.isLive ? 0.35 : 1,
             }}
           >
             <SkipBack size={18} />
@@ -340,11 +343,15 @@ export const SpotifyPlayerBar = ({
 
           <button
             onClick={skipNext}
+            disabled={currentTrack.isLive}
+            aria-label={currentTrack.isLive ? "Siguiente no disponible en la señal en vivo" : "Siguiente canción"}
+            title={currentTrack.isLive ? "En vivo no se puede saltar de canción" : "Siguiente canción"}
             style={{
               background: "none",
               border: "none",
-              cursor: "pointer",
+              cursor: currentTrack.isLive ? "not-allowed" : "pointer",
               color: "var(--primary)",
+              opacity: currentTrack.isLive ? 0.35 : 1,
             }}
           >
             <SkipForward size={18} />

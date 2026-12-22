@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic";
 // Caché en memoria para evitar saturar AzuraCast con consultas innecesarias
 let cachedPayload: NowPlayingStationPayload[] | null = null;
 let lastFetchTime = 0;
-const CACHE_TTL_MS = 15000; // 15 segundos
+const CACHE_TTL_MS = 5000; // 5 segundos: metadatos frescos sin saturar AzuraCast
+const CACHE_HEADERS = { "Cache-Control": "public, s-maxage=5, stale-while-revalidate=10" };
 
 export async function GET() {
   const baseUrl =
@@ -19,9 +20,7 @@ export async function GET() {
 
   const now = Date.now();
   if (cachedPayload && now - lastFetchTime < CACHE_TTL_MS) {
-    return NextResponse.json(cachedPayload, {
-      headers: { "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30" },
-    });
+    return NextResponse.json(cachedPayload, { headers: CACHE_HEADERS });
   }
 
   try {
@@ -41,9 +40,9 @@ export async function GET() {
       throw new Error("Invalid listener count");
     }
 
-    // Regla basada en hechos reales: si hay oyentes reales, se multiplica x4
+    // Oyentes reales reportados por AzuraCast, sin multiplicadores ni estimaciones.
     const realCount = Math.floor(rawCount);
-    const finalCount = realCount > 0 ? realCount * 4 : 0;
+    const finalCount = realCount;
 
     const song = station.now_playing?.song;
     const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -68,14 +67,10 @@ export async function GET() {
     cachedPayload = payload;
     lastFetchTime = now;
 
-    return NextResponse.json(payload, {
-      headers: { "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30" },
-    });
+    return NextResponse.json(payload, { headers: CACHE_HEADERS });
   } catch {
     if (cachedPayload) {
-      return NextResponse.json(cachedPayload, {
-        headers: { "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30" },
-      });
+      return NextResponse.json(cachedPayload, { headers: CACHE_HEADERS });
     }
     return NextResponse.json({ error: "No se pudo consultar la radio." }, { status: 502 });
   }

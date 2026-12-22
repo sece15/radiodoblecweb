@@ -28,9 +28,6 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
     chatMessages,
     sendChatMessage,
     listenersCount,
-    isStreamerLive,
-    isChatConnected,
-    onlineChatUsers,
     isAuthenticated,
     signInWithGoogle,
     isCurrentUserBanned,
@@ -52,9 +49,6 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
       chatMessages: s.chatMessages,
       sendChatMessage: s.sendChatMessage,
       listenersCount: s.listenersCount,
-      isStreamerLive: s.isStreamerLive,
-      isChatConnected: s.isChatConnected,
-      onlineChatUsers: s.onlineChatUsers,
       isAuthenticated: s.isAuthenticated,
       signInWithGoogle: s.signInWithGoogle,
       isCurrentUserBanned: s.isCurrentUserBanned,
@@ -69,10 +63,8 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
   const progressTime = formatProgressTime(currentTrack.isLive, progress, currentTime, totalTime);
   const totalTimeStr = formatTotalTime(currentTrack.isLive, totalTime);
 
-  // Si está conectado al chat en vivo, como mínimo el usuario actual es 1 en la audiencia
-  const activeAudienceCount = isChatConnected
-    ? Math.max(1, onlineChatUsers, listenersCount)
-    : listenersCount;
+  // Oyentes reales de AzuraCast. El chat es otra métrica y no se mezcla aquí.
+  const activeAudienceCount = listenersCount;
 
   // Click & Drag Progress Calculator
   const handleProgressAction = (e: MouseEvent<HTMLDivElement> | TouchEvent<HTMLDivElement>) => {
@@ -508,7 +500,7 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
                   <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#FF0D43" }} className="pulse-dot" />
                   SALA EN DIRECTO
                 </div>
-                {isStreamerLive && (
+                {currentTrack.isLive && (
                   <div style={{ fontSize: "0.6rem", fontWeight: 900, color: "var(--primary)" }}>
                     👥 {activeAudienceCount} OYENTES
                   </div>
@@ -616,13 +608,9 @@ export const PlayerView = ({ onClose, initialTab = "player" }: PlayerViewProps) 
                 </div>
               </div>
 
-              {isStreamerLive && (
+              {currentTrack.isLive && (
                 <div
-                  title={
-                    isChatConnected
-                      ? `${activeAudienceCount} en vivo en la sala`
-                      : `${activeAudienceCount} oyentes en vivo`
-                  }
+                  title={`${activeAudienceCount} oyentes en vivo`}
                   style={{
                     backgroundColor: "var(--primary)",
                     padding: "3px 8px",

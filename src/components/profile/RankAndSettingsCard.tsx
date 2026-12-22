@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { Target, Sparkles } from "lucide-react";
 import { INTERMITTENT_DROP_REQUIRED_SECS } from "@/hooks/useGamification";
 
@@ -20,6 +20,31 @@ interface RankAndSettingsCardProps {
   canSpinToday: boolean;
 }
 
+function subscribeToDailyProgress(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  return () => window.removeEventListener("storage", onStoreChange);
+}
+
+function getDropDateSnapshot() {
+  try {
+    return window.localStorage.getItem("doblec_last_cdrop_date");
+  } catch {
+    return null;
+  }
+}
+
+function getDailySecsSnapshot() {
+  try {
+    return window.localStorage.getItem("doblec_daily_listened_secs");
+  } catch {
+    return null;
+  }
+}
+
+function getDailyProgressServerSnapshot() {
+  return null;
+}
+
 export const RankAndSettingsCard = ({
   listenedSeconds,
   currentLevelInfo,
@@ -27,25 +52,29 @@ export const RankAndSettingsCard = ({
   levelProgress,
   canSpinToday,
 }: RankAndSettingsCardProps) => {
-  const [dailySecs, setDailySecs] = useState<number>(0);
-  const [dropClaimedToday, setDropClaimedToday] = useState<boolean>(false);
-
-  useEffect(() => {
-    try {
-      const todayStr = new Date().toISOString().split("T")[0];
-      const rawDropDate = window.localStorage.getItem("doblec_last_cdrop_date");
-      if (rawDropDate) {
-        setDropClaimedToday(JSON.parse(rawDropDate) === todayStr);
-      }
-
-      const rawDailySecs = window.localStorage.getItem("doblec_daily_listened_secs");
-      if (rawDailySecs) {
-        setDailySecs(Number(JSON.parse(rawDailySecs)) || 0);
-      }
-    } catch {
-      // Ignorar errores de almacenamiento
+  const rawDropDate = useSyncExternalStore(
+    subscribeToDailyProgress,
+    getDropDateSnapshot,
+    getDailyProgressServerSnapshot
+  );
+  const rawDailySecs = useSyncExternalStore(
+    subscribeToDailyProgress,
+    getDailySecsSnapshot,
+    getDailyProgressServerSnapshot
+  );
+  let dailySecs = 0;
+  let dropClaimedToday = false;
+  try {
+    const todayStr = new Date().toISOString().split("T")[0];
+    if (rawDropDate) {
+      dropClaimedToday = JSON.parse(rawDropDate) === todayStr;
     }
-  }, [listenedSeconds]);
+    if (rawDailySecs) {
+      dailySecs = Number(JSON.parse(rawDailySecs)) || 0;
+    }
+  } catch {
+    // Ignorar errores de almacenamiento
+  }
 
   const totalHours = (listenedSeconds || 0) / 3600;
   const remainingSecsToNext = nextLevelInfo

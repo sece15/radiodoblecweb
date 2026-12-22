@@ -72,7 +72,7 @@ export function generateSyntheticStemBuffer(
   stem: StemType,
   bpm = 95,
   key = "Am",
-  genre = "funk"
+  _genre = "funk"
 ): AudioBuffer {
   const sampleRate = ctx.sampleRate;
   const safeDur = Math.max(10, Math.min(180, durationSec));
