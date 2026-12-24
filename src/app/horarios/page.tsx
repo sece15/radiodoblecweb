@@ -299,6 +299,24 @@ export default function HorariosPage() {
               </p>
             </div>
 
+            {/* AVISO DE VACACIONES (diciembre 2026) */}
+            <div
+              role="note"
+              style={{
+                backgroundColor: "var(--primary-container)",
+                color: "var(--on-background)",
+                border: "4px solid var(--primary)",
+                boxShadow: "6px 6px 0px var(--primary)",
+                padding: "16px 20px",
+                textAlign: "center",
+                fontSize: "0.95rem",
+                fontWeight: 900,
+                lineHeight: "1.4rem",
+              }}
+            >
+              Estamos de vacaciones en diciembre: suena AutoDJ 24/7. Volvemos en enero de 2027 con Hits and Beats y Lado C.
+            </div>
+
             {/* ========================================================================= */}
             {/* 👑 DESTACADO: LA HORA ROCOLA VIP • BATALLA POR EL #1 DEL DIAL              */}
             {/* ========================================================================= */}

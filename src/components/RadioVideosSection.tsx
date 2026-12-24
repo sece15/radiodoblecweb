@@ -21,30 +21,6 @@ export interface RadioVideoItem {
 
 const UPCOMING_VIDEOS: RadioVideoItem[] = [
   {
-    id: "video_inpopular_1",
-    title: "INPOPULAR Ep. 001: Independencia creativa",
-    host: "Bony",
-    category: "PODCAST",
-    durationText: "24:15",
-    imageUrl: "/inpopular.png",
-    description: "Bony conversa sobre independencia creativa: darle voz a tus ideas, encontrar tu propio estilo y construir proyectos con identidad propia.",
-    tags: ["Independencia creativa", "Música", "Arte"],
-    status: "PRÓXIMAMENTE",
-    releaseEstimate: "Próximo Sábado",
-  },
-  {
-    id: "video_l_mental_1",
-    title: "L-Mental: Misterio, Análisis Psicológico & La Xona Esotérica",
-    host: "Gerardo “La Seka” B. Gallardo",
-    category: "PODCAST",
-    durationText: "42:15",
-    imageUrl: "/lmental.jpg",
-    description: "Enigmas oscuros, psicología, personajes controversiales y la Xona Esotérica con Gerardo “La Seka” B. Gallardo al ritmo de Rock, Reggae y Ska.",
-    tags: ["Misterio", "Psicología", "Xona Esotérica", "Rock & Ska"],
-    status: "PRÓXIMAMENTE",
-    releaseEstimate: "Próximo Viernes",
-  },
-  {
     id: "video_beats_1",
     title: "Hits and Beats: Documental Sonoro de Bateristas Legendarios",
     host: "JS",

@@ -35,24 +35,6 @@ export const INITIAL_STATIONS: Station[] = [
     style: "ALL MUSIC",
   },
   {
-    id: "l_mental",
-    name: "L-Mental",
-    frequency: "Viernes 9 PM",
-    description: "En L-Mental nos adentramos en enigmas oscuros, personajes controversiales, comportamientos extremos y acontecimientos que han dejado huella, explorándolos desde la psicología, la curiosidad y el misterio.",
-    imageUrl: "/lmental.jpg",
-    isLiked: true,
-    style: "MISTERIO / ROCK, REGGAE & SKA",
-  },
-  {
-    id: "inpopular",
-    name: "INPOPULAR",
-    frequency: "Sábados 8 PM - 9 PM",
-    description: "Bony presenta INPOPULAR. Ep. 001: Independencia creativa. Una conversación sobre darle voz a tus ideas, encontrar tu propio estilo y crear bajo tus propias reglas.",
-    imageUrl: "/inpopular.png",
-    isLiked: false,
-    style: "INDEPENDENCIA CREATIVA",
-  },
-  {
     id: "lado_c",
     name: "Lado C",
     frequency: "Sábados 5 PM",
@@ -78,32 +60,6 @@ export const INITIAL_PROGRAMS: RadioProgram[] = [
     hostHobbies: ["Batería & Percusión en Vivo", "Coleccionismo de Vinilos Raros", "Fanzines & Cultura Skate", "Café de Especialidad"],
   },
   {
-    id: "l_mental",
-    title: "L-Mental",
-    host: "Gerardo “La Seka” B. Gallardo",
-    timeSlot: "VIERNES 21:00 - 22:00 (9 PM)",
-    genre: "MISTERIO / PSICOLOGÍA / ROCK, REGGAE & SKA",
-    imageUrl: "/lmental.jpg",
-    description: "En L-Mental nos adentramos en enigmas oscuros, personajes controversiales, comportamientos extremos y acontecimientos que han dejado huella, explorándolos desde la psicología, la curiosidad y el misterio.",
-    slogan: "Porque detrás de cada historia… existe una mente",
-    hostRole: "LOCUTOR & MENTE CREATIVA",
-    hostBio: "La voz y mente creativa de L-Mental. Cada viernes conduce la exploración de casos misteriosos, psicología y conductas extremas. La noche se complementa con la “Xona esotérica”, un espacio para descifrar el tarot y el horóscopo, acompañado por la mejor selección de rock, reggae y ska.",
-    hostHobbies: ["Casos Enigmáticos & Crónicas Históricas", "Lectura del Tarot & Horóscopo en la Xona Esotérica", "Clásicos de Rock, Reggae & Ska", "Psicología & Conducta Humana"],
-    showStructure: "Bienvenidos a L-Mental, un espacio donde la Psicología, las historias, el misterio y la música se encuentran para explorar aquello que muchas veces permanece oculto a simple vista.\n\nAquí conoceremos casos intrigantes, personajes controversiales, comportamientos curiosos y acontecimientos que han despertado la imaginación colectiva, buscando comprender, cuestionar y mirar cada historia desde una perspectiva diferente.\n\nY cuando la mente nos lleve hasta los límites de lo desconocido, abriremos las puertas de nuestra Xona Esotérica, donde el misticismo, las cartas y el horóscopo tendrán su propio espacio.\n\nTodo acompañado por una fina selección de Rock, Reggae y Ska, porque cada historia también tiene su propia banda sonora.\n\nUn programa para escuchar, pensar, cuestionar y dejarse sorprender.\n\nPorque detrás de cada historia… existe una mente. Esto es L-Mental.",
-  },
-  {
-    id: "inpopular",
-    title: "INPOPULAR",
-    host: "Bony",
-    timeSlot: "SÁBADOS 20:00 - 21:00 (8 PM - 9 PM)",
-    genre: "INDEPENDENCIA CREATIVA",
-    imageUrl: "/inpopular.png",
-    description: "Ep. 001: Independencia creativa. Bony conversa sobre darle voz a tus ideas, encontrar tu propio estilo y construir proyectos con identidad propia.",
-    slogan: "Crea sin permiso. Tus ideas, tus reglas.",
-    hostRole: "LOCUTOR",
-    hostBio: "Bony conduce INPOPULAR, un espacio para conversar sobre independencia creativa, música, arte y proyectos con identidad propia.",
-  },
-  {
     id: "lado_c",
     title: "Lado C",
     host: "Marx y Anthony",
@@ -120,20 +76,10 @@ export const INITIAL_PROGRAMS: RadioProgram[] = [
 
 export const INITIAL_PAST_BROADCASTS: PastBroadcast[] = [
   { id: "hits_beats_1", programId: "subterraneo", title: "Hits and Beats Vol. 1", date: "Hace 2 días", duration: "01:00:00", audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
-  { id: "l_mental_1", programId: "l_mental", title: "L-Mental Cap. 1: La Mente Detrás de la Historia & Zona Esotérica", date: "Próximamente", duration: "01:00:00", audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
-  { id: "inpopular_1", programId: "inpopular", title: "INPOPULAR Ep. 001: Independencia creativa", date: "Próximamente", duration: "01:00:00", audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
   { id: "lado_c_1", programId: "lado_c", title: "Lado C Cap. 1: Especial Discografías y Concursos", date: "Próximamente", duration: "01:30:00", audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
 ];
 
 export const INITIAL_ALBUMS: Album[] = [
-  {
-    id: "inpopular_album",
-    name: "INPOPULAR",
-    artist: "Bony",
-    imageUrl: "/inpopular.png",
-    releaseYear: "2026",
-    genre: "Independencia creativa",
-  },
   {
     id: "lado_c_album",
     name: "Lado C Vol. 1",
@@ -153,16 +99,6 @@ export const INITIAL_ALBUMS: Album[] = [
 ];
 
 export const INITIAL_SONGS: Song[] = [
-  {
-    id: "inpopular_ep1",
-    title: "INPOPULAR Ep. 001: Independencia creativa",
-    artist: "Bony",
-    albumName: "INPOPULAR",
-    imageUrl: "/inpopular.png",
-    streamUrl: DEFAULT_STREAM,
-    isFavorite: true,
-    durationSeconds: 3600,
-  },
   {
     id: "lado_c_ep1",
     title: "Lado C: Reseñas, Puntuación de Discografías y Concursos",

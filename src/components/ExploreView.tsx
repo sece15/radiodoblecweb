@@ -207,6 +207,24 @@ export const ExploreView = ({ onNavigateToPlayer, filteredStyle, isChatOpen = fa
         ))}
       </div>
 
+      {/* AVISO DE VACACIONES */}
+      <section
+        aria-label="Aviso de vacaciones de Radio Doble C"
+        style={{
+          background: "#CCFF00",
+          color: "#000",
+          border: "3px solid #000",
+          boxShadow: "6px 6px 0 #000",
+          padding: "14px 18px",
+          fontWeight: 900,
+          lineHeight: 1.5,
+          textAlign: "center",
+        }}
+      >
+        Estamos de vacaciones en diciembre: suena AutoDJ 24/7. Volvemos en enero de 2027 con
+        Hits and Beats y Lado C.
+      </section>
+
       {/* 3. PROGRAMAS DOBLE C */}
       <ProgramsListSection
         stations={filteredStations}

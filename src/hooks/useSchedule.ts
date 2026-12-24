@@ -112,20 +112,12 @@ export const useSchedule = () => {
       if (dayId === "sab") {
         return [
           {
-            id: "inpopular",
-            title: "INPOPULAR",
-            host: "Bony",
-            timeText: "20:00 - 21:00",
-            genre: "Independencia creativa",
-            isLiveRightNow: currentDayIndex === 6 && currentHour >= 20 && currentHour < 21,
-          },
-          {
             id: "pedidos_musicales_sab",
             title: "Pedidos Musicales",
             host: "Oyentes & Comunidad",
-            timeText: "21:00 - 00:00",
+            timeText: "20:00 - 00:00",
             genre: "Peticiones en Vivo",
-            isLiveRightNow: currentDayIndex === 6 && currentHour >= 21 && currentHour <= 23,
+            isLiveRightNow: currentDayIndex === 6 && currentHour >= 20 && currentHour <= 23,
           },
         ];
       }
@@ -396,17 +388,7 @@ export const useSchedule = () => {
         if (dayId === "sab") {
           return [
             {
-              timeText: "20:00 - 21:00",
-              title: "INPOPULAR",
-              daysText: "Todos los Sábados",
-              genres: "Independencia creativa / Música / Arte",
-              description: "Ep. 001: Independencia creativa. Ideas, estilo propio y proyectos con identidad junto a Bony.",
-              host: "Bony",
-              isSpecialShow: true,
-              badgeText: "🎙️ EN VIVO SÁB",
-            },
-            {
-              timeText: "21:00 - 00:00",
+              timeText: "20:00 - 00:00",
               title: "Pedidos Musicales",
               daysText: "Todos los Sábados",
               genres: "Peticiones en Vivo / Todos los Géneros",
@@ -458,17 +440,7 @@ export const useSchedule = () => {
 
         if (dayId === "all") {
           items.push({
-            timeText: "20:00 - 21:00",
-            title: "INPOPULAR",
-            daysText: "Todos los Sábados",
-            genres: "Independencia creativa / Música / Arte",
-            description: "Ep. 001: Independencia creativa junto a Bony.",
-            host: "Bony",
-            isSpecialShow: true,
-            badgeText: "🎙️ EN VIVO SÁB",
-          });
-          items.push({
-            timeText: "21:00 - 00:00 (Sáb) / 20:00 - 00:00 (Dom)",
+            timeText: "20:00 - 00:00",
             title: "Pedidos Musicales",
             daysText: "Sábados y Domingos",
             genres: "Peticiones en Vivo / Todos los Géneros",

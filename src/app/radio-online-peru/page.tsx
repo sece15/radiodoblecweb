@@ -31,7 +31,11 @@ export default function RadioOnlinePeruPage() {
       <h2>Qué hace distinta a Radio Doble C</h2>
       <ul>
         <li>Señal en vivo continua, sin depender de una frecuencia FM.</li>
-        <li>Programas propios: Hits and Beats, L-Mental, INPOPULAR y Lado C.</li>
+        <li>Programas propios: Hits and Beats y Lado C.</li>
+        <li>
+          En diciembre de 2026 estamos de vacaciones: suena AutoDJ 24/7 y volvemos en enero
+          de 2027 con Hits and Beats y Lado C.
+        </li>
         <li>Identidad underground y comunitaria, con estética punk-zine.</li>
         <li>Reproductor web para celular y computadora, sin instalar aplicaciones.</li>
         <li>Horarios publicados en hora de Perú (America/Lima).</li>

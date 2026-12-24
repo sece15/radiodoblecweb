@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: "Radio Doble C | Radio Online de Perú y Sudamérica en Vivo",
     description:
-      "Radio online independiente en vivo 24/7 desde Perú para Sudamérica: rock, punk, indie, lo-fi, hip hop y programas de autor como Hits and Beats, L-Mental, INPOPULAR y Lado C.",
+      "Radio online independiente en vivo 24/7 desde Perú para Sudamérica: rock, punk, indie, lo-fi, hip hop y programas de autor como Hits and Beats y Lado C.",
     siteName: "Radio Doble C",
     images: [
       {
@@ -134,8 +134,6 @@ export default function RootLayout({
           "Punk e indie latinoamericano",
           "Programas de autor",
           "Hits and Beats",
-          "L-Mental",
-          "INPOPULAR",
           "Lado C",
         ],
         subjectOf: [
@@ -226,7 +224,7 @@ export default function RootLayout({
             name: "¿Qué programas tiene Radio Doble C?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Sus programas destacados son Hits and Beats, L-Mental, INPOPULAR y Lado C. Los horarios se publican en hora de Perú (America/Lima).",
+              text: "Sus programas vigentes son Hits and Beats y Lado C. En diciembre de 2026 estamos de vacaciones y suena AutoDJ 24/7; volvemos en enero de 2027. Los horarios se publican en hora de Perú (America/Lima).",
             },
           },
         ],

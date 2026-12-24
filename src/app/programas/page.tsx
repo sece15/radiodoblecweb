@@ -4,11 +4,11 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Programas de radio online de Perú",
   description:
-    "Conoce los programas de Radio Doble C: Hits and Beats, L-Mental, INPOPULAR y Lado C. Radio online independiente de Perú para Sudamérica, en vivo 24/7.",
+    "Conoce los programas de Radio Doble C: Hits and Beats y Lado C. En diciembre de 2026 estamos de vacaciones con AutoDJ 24/7 y volvemos en enero de 2027. Radio online independiente de Perú para Sudamérica.",
   alternates: { canonical: "/programas" },
   openGraph: {
     title: "Programas | Radio Doble C",
-    description: "Hits and Beats, L-Mental, INPOPULAR y Lado C: los programas de autor de Radio Doble C.",
+    description: "Hits and Beats y Lado C: los programas de autor de Radio Doble C. En diciembre suena AutoDJ 24/7; volvemos en enero de 2027.",
     url: "/programas",
     type: "website",
   },
@@ -21,20 +21,6 @@ const programs = [
     schedule: "Viernes 23:00-00:00",
     description:
       "Documental sonoro sobre la vida, la música, las historias y el legado de los bateristas que transformaron nuestra manera de escuchar.",
-  },
-  {
-    name: "L-Mental",
-    host: "Gerardo La Seka B. Gallardo",
-    schedule: "Viernes 21:00-22:00",
-    description:
-      "Enigmas, personajes controversiales, psicología, curiosidad y misterio, con rock, reggae y ska.",
-  },
-  {
-    name: "INPOPULAR",
-    host: "Bony",
-    schedule: "Sábados 20:00-21:00",
-    description:
-      "Independencia creativa: conversaciones sobre darle voz a tus ideas y construir proyectos con identidad propia.",
   },
   {
     name: "Lado C",
@@ -57,6 +43,18 @@ export default function ProgramasPage() {
         desde Perú para Sudamérica y el mundo. Estos son sus programas de autor; todos los
         horarios están en hora de Perú (America/Lima).
       </p>
+      <aside
+        style={{
+          border: "3px solid currentColor",
+          padding: 18,
+          marginTop: 24,
+          fontWeight: 800,
+          lineHeight: 1.6,
+        }}
+      >
+        Estamos de vacaciones en diciembre de 2026: suena AutoDJ 24/7. Volvemos en enero de
+        2027 con Hits and Beats y Lado C.
+      </aside>
       <div style={{ display: "grid", gap: 18, marginTop: 32 }}>
         {programs.map((program) => (
           <article
